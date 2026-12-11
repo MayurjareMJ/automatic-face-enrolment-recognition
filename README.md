@@ -1,2 +1,3 @@
-# automatic-face-enrolment-recognition
-An automatic face enrolment and re-identification system that detects faces in videos, assigns unique IDs to previously unseen individuals, and recognises returning individuals without requiring a pre-registered identity database.
+# Automatic Face Enrolment and Recognition
+
+A computer vision-based system that automatically detects and recognises faces in video streams. It assigns unique IDs to previously unseen individuals, maintains an identity gallery, and re-identifies returning individuals without requiring any pre-registered face database.
