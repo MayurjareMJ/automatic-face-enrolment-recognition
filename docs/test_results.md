@@ -102,13 +102,14 @@ Source: https://zenodo.org/records/815657
 
 The dataset contains doorway video sequences specified in the assignment.
 
-The recorded benchmark covers three sequences.
+The original benchmark covers three sequences, with one additional camera-view experiment.
 
 | Sequence | Processing status |
 |---|---|
 | P1E_S1_C1.mp4 | Completed |
 | P1L_S1_C1.mp4 | Completed |
 | P2E_S5_C1.mp4 | Completed |
+| P1L_S1_C3.mp4 | Completed |
 
 ## 6. Performance Benchmark
 
@@ -161,6 +162,7 @@ The following output files exist locally:
 - output/P1E_S1_C1.mp4
 - output/P1L_S1_C1.mp4
 - output/P2E_S5_C1.mp4
+- output/P1L_S1_C3.mp4
 
 Additional development outputs are maintained in local archive directories.
 
@@ -188,14 +190,90 @@ Therefore, these measurements demonstrate processing throughput rather than inde
 
 The three successful utility tests must also not be interpreted as a 100% application accuracy result.
 
-## 12. Conclusion
 
-The application successfully processed the three benchmark video sequences and generated output files.
+
+## 12. Extended Camera-View Experiment
+
+| Metric | Result |
+|---|---:|
+| Sequence | P1L_S1_C3 |
+| Frames processed | 3558 |
+| Source FPS | 30 |
+| Processing FPS | 13.096 |
+| Duration (seconds) | 271.689 |
+| Initial database records | 53 |
+| Final database records | 62 |
+| New enrolments | 9 |
+| Existing identity match events | 17 |
+| Ambiguous attempts | 2 |
+| Total identity attempts | 28 |
+| Actual inference device | CPU |
+
+### Observed failures
+
+Potential duplicate enrolments were observed under
+camera-viewpoint variation.
+
+Reflection-related annotations were observed near
+the glass entrance door.
+
+Identity correctness during crossing has not been
+independently verified.
+
+The event counts represent application behaviour,
+not recognition accuracy.
+
+## 13. Code Coverage
+
+| Module | Statement coverage |
+|---|---:|
+| config_loader.py | 0% |
+| detector.py | 0% |
+| identity_manager.py | 0% |
+| live_inference.py | 0% |
+| tracker.py | 0% |
+| utils.py | 95% |
+| video_processor.py | 0% |
+| Overall | 3% |
+
+| Test metric | Result |
+|---|---:|
+| Tests passed | 3 |
+| Tests failed | 0 |
+| Source statements | 684 |
+| Covered statements | 21 |
+| Uncovered statements | 663 |
+| Execution time | 0.16 seconds |
+
+The current tests validate mathematical utilities.
+Coverage does not establish recognition accuracy.
+
+## 14. Accuracy Evaluation Status
+
+| Metric | Result |
+|---|---|
+| Detection precision | Not measured |
+| Detection recall | Not measured |
+| Recognition accuracy | Not independently verified |
+| False Acceptance Rate | Not measured |
+| False Rejection Rate | Not measured |
+| Duplicate enrolment | Suspected |
+| ID switches | Not independently verified |
+| Reflection handling | Unresolved |
+| Crossing correctness | Not independently verified |
+
+## 15. Conclusion
+
+The application generated annotated outputs and recorded
+processing performance across four experiments.
 
 All three mathematical utility tests passed.
 
-The environment preparation script completed its checks with one dependency-related warning.
+Seven of eight environment checks passed, with dependency
+warnings remaining.
 
-The measured aggregate throughput was approximately 4.726 FPS using CPU inference.
+Extended testing identified limitations involving
+camera viewpoint variation and reflective surfaces.
 
-Further independent evaluation is required to establish recognition correctness and reliability under challenging video conditions.
+Independent evaluation is required before claiming
+reliable identity correctness.

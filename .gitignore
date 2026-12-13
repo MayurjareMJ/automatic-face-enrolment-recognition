@@ -2,35 +2,42 @@
 .venv/
 venv/
 
-# Python cache
+# Python generated files
 __pycache__/
 *.pyc
-.pytest_cache/
+*.pyo
 
-# Dataset
-dataset/
-
-# Model weights
-models/
-
-# Biometric database
-database/*.json
-
-# Generated video files
-output/
-input/
-
-# IDE configuration
-.vscode/
-.idea/
-
-# Environment variables
-.env
-
-
-# Testing and coverage artifacts
+# Testing and coverage
 .pytest_cache/
 .coverage
 .coverage.*
 htmlcov/
 coverage.xml
+
+# Local dataset and model files
+dataset/
+models/
+*.onnx
+
+# Private biometric records
+database/*
+!database/.gitkeep
+
+# Local video files
+input/
+output/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Credentials
+.env
+.env.*
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

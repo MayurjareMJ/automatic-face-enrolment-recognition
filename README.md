@@ -145,19 +145,20 @@ The assignment specifies the ChokePoint dataset:
 - Attribution: Wong et al., *Patch-based Probabilistic Image Quality Assessment for Face Selection and Improved Video-based Face Recognition*, CVPR Workshops, 2011.
 - Licence stated in the assignment: CC BY-NC 4.0 (non-commercial use). Verify the original dataset terms before redistribution.
 
-The local experiments used three video sequences:
+The recorded experiments used four video sequences:
 
 | Sequence | Description | Frames | Source FPS |
 |---|---|---:|---:|
 | P1E_S1_C1 | Entering sequence | 2,292 | 30 |
 | P1L_S1_C1 | Leaving sequence | 3,558 | 30 |
 | P2E_S5_C1 | Crowded sequence | 806 | 30 |
+| P1L_S1_C3 | Alternative camera viewpoint | 3558 | 30 |
 
-All three inputs were reported as 800 × 600 pixels. The repository does not include the original footage or derived videos. Output demonstrations should only be shared through an authorized channel consistent with participant privacy and the applicable licence.
+The inputs were reported as 800 × 600 pixels. The repository does not include the original footage or derived videos. Output demonstrations should only be shared through an authorized channel consistent with participant privacy and the applicable licence.
 
 ## 9. Results and performance
 
-### Latest recorded CPU benchmarks
+### Original three-sequence CPU benchmarks
 
 | Sequence | Frames | Elapsed seconds | Processing FPS | Reported existing UID matches | New enrolments | Ambiguous attempts |
 |---|---:|---:|---:|---:|---:|---:|
@@ -168,7 +169,7 @@ All three inputs were reported as 800 × 600 pixels. The repository does not inc
 
 Overall throughput is calculated as total processed frames divided by total elapsed seconds. These are offline processing measurements, not real-time throughput claims.
 
-The latest repeated runs started with 53 existing database entries and ended with 53. These entries are not a verified count of unique people. The reported match counts are application events, not ground-truth accuracy measurements. The same footage had already been processed, so the runs are not independent recognition evaluations.
+The original repeated runs started with 53 existing database entries and ended with 53. These entries are not a verified count of unique people. The reported match counts are application events, not ground-truth accuracy measurements. The same footage had already been processed, so the runs are not independent recognition evaluations.
 
 Earlier runs recorded new enrolments and one subsequent run recorded an explicit ENROLLING event followed by creation of a new UID. That demonstrates execution of those code paths, not correctness of the underlying identity assignments.
 
@@ -208,6 +209,38 @@ The generated JSON reports the requested CUDA device and configured providers, a
 
 The supplied local directory listing contains `output/P1E_S1_C1.mp4`, `output/P1L_S1_C1.mp4` and `output/P2E_S5_C1.mp4`. These files are not included in the public repository. Authorized reviewer access has not been confirmed; visual correctness has not been independently verified.
 
+### Additional camera-view experiment
+
+| Metric | Result |
+|---|---:|
+| Video | P1L_S1_C3 |
+| Frames processed | 3558 |
+| Processing FPS | 13.096 |
+| Duration (seconds) | 271.689 |
+| Initial database records | 53 |
+| Final database records | 62 |
+| New enrolments | 9 |
+| Existing identity match events | 17 |
+| Ambiguous attempts | 2 |
+| Actual inference device | CPU |
+
+The experiment revealed potential duplicate enrolment
+under viewpoint variation. The exact number of duplicate
+identities has not been independently verified.
+
+Reported match events do not establish recognition accuracy.
+
+### Automated code coverage
+
+- Unit tests passed: 3/3
+- Overall statement coverage: 3%
+- Utility module coverage: 95%
+- Covered statements: 21 out of 684
+- Environment preparation: 7/8 checks passed
+
+These tests validate mathematical utilities rather than
+complete application correctness.
+
 ## 10. Development challenges
 
 ### CUDA initialization failure
@@ -225,6 +258,17 @@ An earlier run raised an `AttributeError` because the video presentation code re
 ### Crowded-video throughput
 
 The crowded sequence had substantially lower measured throughput than the other sequences. Per-stage profiling was not available, so the exact cause was not isolated.
+
+### Reflection-related detections
+
+Unwanted face annotations were observed within a reflective
+glass-door region. Reflection handling remains unresolved.
+
+### Cross-view identity fragmentation
+
+Additional UIDs were created during the C3 experiment.
+Correct identity assignment across viewpoints remains
+unverified.
 
 ## 11. Limitations and validation status
 
@@ -255,10 +299,32 @@ The following are relevant project references, not a claim that every publicatio
 
 - [Research and development](docs/research.md): technical background, engineering decisions and references.
 - [Testing and performance](docs/test_results.md): utility tests, environment checks, measured throughput and limitations.
+- [Performance benchmark report](benchmarks/results.md)
 - [Benchmark JSON](benchmarks/performance.json): raw application report; see the device metadata caveat above.
 
 The documentation links reflect the supplied local structure; their presence in the final remote revision has not been verified.
 
+
+
 ## 15. Conclusion
 
-The prototype demonstrates end-to-end offline video processing, annotated output and benchmark generation. The recorded CPU throughput ranges from 1.762 to 6.523 FPS across the three latest sequences. The main outstanding issues are independent validation of identity correctness, benchmark device metadata correction, environment reproducibility and documentation of observed failures. The results should be interpreted as prototype execution evidence rather than a guarantee of recognition reliability.
+The project demonstrates a modular Python computer vision
+prototype with offline video processing, persistent storage,
+UID assignment, annotated outputs and performance reporting.
+
+Four video experiments were recorded, with CPU processing
+throughput ranging from 1.762 to 13.096 FPS.
+
+All three mathematical utility tests passed. Overall
+statement coverage was 3%, while utility module coverage
+was 95%.
+
+Extended testing revealed potential duplicate enrolment,
+viewpoint sensitivity and reflection-related annotations.
+
+Cross-view recognition reliability, crossing correctness,
+dependency consistency and fresh-environment reproducibility
+remain outstanding limitations.
+
+The results demonstrate prototype functionality rather
+than independently established recognition accuracy.

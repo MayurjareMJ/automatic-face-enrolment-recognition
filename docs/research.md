@@ -129,7 +129,35 @@ The generated benchmark metadata indicated CUDA, although the actual execution f
 
 This discrepancy must be considered when interpreting the benchmark JSON.
 
-## 8. Research Limitations
+## 8. Experimental Findings
+
+### Camera viewpoint variation
+
+The P1L_S1_C3 experiment produced nine additional
+enrolments after loading 53 existing database records.
+
+This indicates potential identity fragmentation.
+The exact duplicate count has not been independently
+established.
+
+Facial appearance can vary with pose, illumination,
+resolution, motion blur and occlusion.
+
+### Reflection-related detections
+
+Unwanted annotations were observed in a reflective
+glass-door region. The detector does not explicitly
+distinguish physical faces from reflected appearances.
+
+### Crowded scenes
+
+Crowded sequences introduced partial occlusion,
+overlapping annotations, uneven illumination and
+reduced processing throughput.
+
+Identity correctness during crossing remains unverified.
+
+## 9. Research Limitations
 
 - No custom model training was performed.
 - No controlled comparison between different pretrained models was established.
@@ -138,7 +166,7 @@ This discrepancy must be considered when interpreting the benchmark JSON.
 - GPU performance was not measured successfully.
 - Fresh-environment reproducibility remains unverified.
 
-## 9. Licensing and Privacy
+## 10. Licensing and Privacy
 
 The InsightFace repository distinguishes its software licensing from its pretrained model licensing.
 
@@ -150,7 +178,16 @@ Biometric databases, surveillance videos and restricted model weights should not
 
 Random identifiers do not make biometric records anonymous.
 
-## 10. References and Further Reading
+## 11. Future Research Scope
+
+- Independent evaluation of recognition correctness.
+- Investigation of reflection-related failures.
+- Expanded software unit testing.
+- Fresh-environment reproducibility.
+- Accurate runtime-provider reporting.
+- Controlled comparative research.
+
+## 12. References and Further Reading
 
 1. InsightFace Official Repository  
    https://github.com/deepinsight/insightface
@@ -179,10 +216,20 @@ Random identifiers do not make biometric records anonymous.
 9. ChokePoint Dataset — Wong et al., CVPR Workshops 2011  
    https://zenodo.org/records/815657
 
-## 11. Conclusion
 
-The project demonstrates the integration of pretrained computer vision components within a modular Python application.
 
-The development process highlights the importance of dependency management, hardware compatibility, transparent performance reporting, privacy and independent validation.
+## 13. Conclusion
 
-Further evaluation is required before drawing conclusions about recognition reliability.
+The project demonstrates the integration of pretrained
+computer vision components within a modular Python
+application.
+
+The experiments highlight practical challenges involving
+viewpoint variation, reflective surfaces, crowded scenes,
+runtime compatibility and reproducibility.
+
+The engineering comparisons are conceptual rather than
+controlled experimental benchmarks.
+
+Further independent evaluation is required before
+drawing conclusions about recognition reliability.
