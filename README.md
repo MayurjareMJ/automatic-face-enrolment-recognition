@@ -6,18 +6,18 @@ Computer Vision Interview — Round 2 | Take-home / R&D assignment
 
 This project explores video-based face detection, tracking and identity management using a modular Python implementation. The assignment investigates automatic enrolment of previously unseen individuals, random UID assignment and recognition of returning individuals. The repository includes video processing, configurable settings, annotated output and benchmark reporting.
 
-**Status:** End-to-end video processing has completed on three ChokePoint sequences. Identity-management events have been observed in execution logs, but independent recognition accuracy and identity consistency during crossings have not been established.
+**Status:** End-to-end video processing has completed on four ChokePoint sequences. Identity-management events have been observed in execution logs, but independent recognition accuracy and identity consistency during crossings have not been established.
 
 ## 2. Requirements and status
 
 | Requirement | Status |
 |---|---|
-| Video input | Implemented; three sequences processed |
+| Video input | Implemented; four sequences processed |
 | Continuous face detection | Implemented; detection coverage not independently measured |
 | Random UID enrolment | Observed in execution logs |
 | Returning identity assignment | Observed; correctness not independently verified |
 | Multiple-person tracking | Implemented; crossing consistency not verified |
-| Annotated video output | Generated for three sequences |
+| Annotated video output | Generated for four sequences |
 | FPS measurement | Completed on CPU |
 | GPU execution | CUDA initialization failed; CPU fallback used |
 | Empty-database requirement | Earlier enrolment events reported; latest benchmarks reused an existing database |
@@ -53,7 +53,8 @@ automatic-face-enrolment-recognition/
 │   └── test_results.md
 ├── main.py
 ├── benchmarks/
-│   └── performance.json
+│   ├── performance.json
+│   └── results.md
 ├── database/
 │   └── .gitkeep
 ├── input/
@@ -90,6 +91,57 @@ The application separates video handling, detection, tracking, identity manageme
 | `tests/test_utils.py` | Utility tests |
 
 The separation makes it possible to inspect failures at the video, model, state-management and reporting layers independently.
+
+### System design overview
+
+The prototype is a modular, local Python application. It separates the application interface, configuration, computer vision components, storage, output artifacts and evaluation. This is an architectural description of the existing prototype, not a production deployment design.
+
+| Design layer | Responsibility |
+|---|---|
+| Application interface | Command-line entry point and configuration |
+| Processing layer | Existing video-processing and computer vision modules |
+| Storage layer | Local JSON records with restricted access |
+| Presentation layer | Annotated video output |
+| Evaluation layer | Utility tests, benchmark reporting and documented limitations |
+
+### High-level system architecture
+
+```mermaid
+flowchart TD
+    A[Application interface] --> B[Local Python prototype]
+    C[YAML configuration] --> B
+    D[Authorized video input] --> B
+    B --- E[Private local storage]
+    B --> F[Annotated output]
+    B --> G[Performance report]
+    F --> H[Authorized review]
+    G --> H
+    I[Utility test results] --> H
+    H --> J[Research findings and limitations]
+```
+
+The diagram describes component boundaries and artifacts, rather than internal biometric matching logic. The repository structure and module table above provide the corresponding source-file references.
+
+### Application and evaluation workflow
+
+```mermaid
+flowchart TD
+    A[Review environment and input availability] --> B[Existing prototype execution]
+    B --> C{Execution completed?}
+    C -->|No| D[Record software or environment error]
+    C -->|Yes| E[Review output and benchmark artifacts]
+    E --> F[Record observed failures and limitations]
+    D --> G[Document findings]
+    F --> G
+    H[Utility tests] --> G
+    G --> I[Review submission evidence]
+```
+
+Successful execution, structural data integrity and recognition correctness are separate validation categories. A successful run does not establish correct identity assignments.
+
+### Data storage and privacy boundaries
+
+The existing implementation uses local JSON persistence and generates annotated video and benchmark artifacts. Biometric records and identifiable footage remain private. The public repository contains source code, documentation and permitted aggregate results, rather than the private gallery or footage. JSON storage is suitable for demonstrating prototype persistence but is not a production-grade biometric storage design.
 
 ### State representation
 
@@ -207,7 +259,7 @@ The generated JSON reports the requested CUDA device and configured providers, a
 
 ### Output artifacts
 
-The supplied local directory listing contains `output/P1E_S1_C1.mp4`, `output/P1L_S1_C1.mp4` and `output/P2E_S5_C1.mp4`. These files are not included in the public repository. Authorized reviewer access has not been confirmed; visual correctness has not been independently verified.
+The supplied local directory listing and execution logs report `output/P1E_S1_C1.mp4`, `output/P1L_S1_C1.mp4`, `output/P2E_S5_C1.mp4` and `output/P1L_S1_C3.mp4`. These files are not included in the public repository. Authorized reviewer access has not been confirmed; visual correctness has not been independently verified.
 
 ### Additional camera-view experiment
 
