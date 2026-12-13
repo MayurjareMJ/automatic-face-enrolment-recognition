@@ -1,3 +1,226 @@
 # Automatic Face Enrolment and Recognition
 
-A computer vision-based system that automatically detects and recognises faces in video streams. It assigns unique IDs to previously unseen individuals, maintains an identity gallery, and re-identifies returning individuals without requiring any pre-registered face database.
+Computer Vision Interview — Round 2 | Take-home / R&D assignment
+
+## 1. Project overview
+
+This project explores video-based face detection, tracking and identity management using a modular Python implementation. The assignment investigates automatic enrolment of previously unseen individuals, random UID assignment and recognition of returning individuals. The repository includes video processing, configurable settings, annotated output and benchmark reporting.
+
+**Status:** End-to-end video processing has completed on three ChokePoint sequences. Identity-management events have been observed in execution logs, but independent recognition accuracy and identity consistency during crossings have not been established.
+
+## 2. Requirements and status
+
+| Requirement | Status |
+|---|---|
+| Video input | Implemented; three sequences processed |
+| Continuous face detection | Implemented; detection coverage not independently measured |
+| Random UID enrolment | Observed in execution logs |
+| Returning identity assignment | Observed; correctness not independently verified |
+| Multiple-person tracking | Implemented; crossing consistency not verified |
+| Annotated video output | Generated for three sequences |
+| FPS measurement | Completed on CPU |
+| GPU execution | CUDA initialization failed; CPU fallback used |
+
+## 3. Technology stack
+
+| Technology | Role |
+|---|---|
+| Python | Application implementation |
+| OpenCV | Video input, annotation and output |
+| InsightFace buffalo_l | Face analysis model package |
+| ONNX Runtime | Model inference |
+| NumPy | Numerical operations |
+| SciPy | Assignment operations |
+| PyYAML | Configuration |
+| JSON | Local persistence and benchmark reports |
+| Git / GitHub | Version control |
+
+The observed environment uses Python 3.10, OpenCV 4.10.0 and ONNX Runtime GPU 1.23.2. The GPU package can fall back to CPU execution, as happened in these experiments.
+
+## 4. Repository structure
+
+```text
+automatic-face-enrolment-recognition/
+├── README.md
+├── .gitignore
+├── requirements.txt
+├── config.yaml
+├── main.py
+├── benchmarks/
+│   └── performance.json
+├── database/
+│   └── .gitkeep
+├── input/
+│   └── .gitkeep
+├── src/
+│   ├── __init__.py
+│   ├── config_loader.py
+│   ├── detector.py
+│   ├── identity_manager.py
+│   ├── live_inference.py
+│   ├── tracker.py
+│   ├── utils.py
+│   └── video_processor.py
+└── tests/
+    └── test_utils.py
+```
+
+Dataset videos, model weights, generated videos, local biometric records, virtual environments and Python caches are excluded from the public repository. The local environment contains additional generated files that are not part of the tracked source tree.
+
+## 5. Architecture and problem decomposition
+
+The application separates video handling, detection, tracking, identity management, presentation and reporting. `main.py` is the application entry point; `config_loader.py` reads configuration; `video_processor.py` coordinates offline processing. A separate live-mode module exists, but its latest behavior has not been independently validated.
+
+| Module | Responsibility |
+|---|---|
+| `main.py` | Entry point and argument handling |
+| `config_loader.py` | Load application configuration |
+| `detector.py` | Model initialization and face analysis |
+| `tracker.py` | Maintain temporary track objects |
+| `identity_manager.py` | Identity-related storage and operations |
+| `video_processor.py` | Video processing, annotation and reporting |
+| `live_inference.py` | Live-mode entry path |
+| `utils.py` | Shared numerical and geometric utilities |
+| `tests/test_utils.py` | Utility tests |
+
+The separation makes it possible to inspect failures at the video, model, state-management and reporting layers independently.
+
+### State representation
+
+The presentation layer distinguishes three states: UNKNOWN, ENROLLING and an assigned UID. The updated logs contain explicit enrolment and ambiguous-result events. These logs show that the relevant branches executed; they do not prove that all labels are visible for sufficient duration or that the assigned identities are correct.
+
+## 6. R&D reasoning and engineering decisions
+
+The assignment allows candidates to select their own implementation. The following describes the implemented design and its engineering rationale; it is not a claim that a controlled comparison of alternative models was performed.
+
+| Design area | Implemented choice | Engineering rationale / limitation |
+|---|---|---|
+| Model interface | InsightFace and ONNX Runtime | Uses an established inference interface; model-specific licensing must be checked separately |
+| Video handling | OpenCV | Provides a common interface for reading and writing video frames |
+| Application structure | Separate Python modules | Easier to inspect and maintain than a single monolithic script |
+| Configuration | YAML | Separates settings from application code |
+| Persistence | Local JSON | Simple prototype storage; not a production-grade biometric storage solution |
+| Presentation | Explicit state labels | Makes application status more understandable during demonstrations |
+| Benchmarking | Elapsed processing time and frame counts | Measures end-to-end throughput rather than assuming source-video FPS equals processing speed |
+
+Potential alternatives considered at a conceptual level include monolithic versus modular applications, hard-coded versus external configuration, and local JSON versus transactional storage. No quantitative comparison of alternative recognition models, trackers or databases is claimed. A controlled comparison would require a separately defined protocol and appropriate authorization.
+
+## 7. Environment and basic repository checks
+
+The dependency manifest is provided in `requirements.txt`. Use an isolated Python environment for dependency inspection. The following checks can be performed without processing biometric footage:
+
+```bash
+python --version
+python -m pip check
+python -c "import cv2; print(cv2.__version__)"
+python -c "import onnxruntime as ort; print(ort.__version__)"
+python -m py_compile main.py src/*.py
+```
+
+The original assignment uses video input, and the implementation exposes command-line input/output arguments alongside YAML settings. The existing utility tests are located under `tests/`; their final pass/fail status has not been supplied. Review and execute them separately from any biometric data processing.
+
+This README intentionally does not distribute biometric records, model weights or instructions for deploying persistent identification on surveillance footage. Any further evaluation involving people should be conducted in an appropriately authorized, controlled setting.
+
+## 8. Evaluation dataset
+
+The assignment specifies the ChokePoint dataset:
+
+- Dataset: https://zenodo.org/records/815657
+- Attribution: Wong et al., *Patch-based Probabilistic Image Quality Assessment for Face Selection and Improved Video-based Face Recognition*, CVPR Workshops, 2011.
+- Licence stated in the assignment: CC BY-NC 4.0 (non-commercial use). Verify the original dataset terms before redistribution.
+
+The local experiments used three video sequences:
+
+| Sequence | Description | Frames | Source FPS |
+|---|---|---:|---:|
+| P1E_S1_C1 | Entering sequence | 2,292 | 30 |
+| P1L_S1_C1 | Leaving sequence | 3,558 | 30 |
+| P2E_S5_C1 | Crowded sequence | 806 | 30 |
+
+All three inputs were reported as 800 × 600 pixels. The repository does not include the original footage or derived videos. Output demonstrations should only be shared through an authorized channel consistent with participant privacy and the applicable licence.
+
+## 9. Results and performance
+
+### Latest recorded CPU benchmarks
+
+| Sequence | Frames | Elapsed seconds | Processing FPS | Reported existing UID matches | New enrolments | Ambiguous attempts |
+|---|---:|---:|---:|---:|---:|---:|
+| P1E_S1_C1 | 2,292 | 351.376 | 6.523 | 28 | 0 | 0 |
+| P1L_S1_C1 | 3,558 | 599.613 | 5.934 | 26 | 0 | 5 |
+| P2E_S5_C1 | 806 | 457.395 | 1.762 | 33 | 0 | 0 |
+| Total | 6,656 | 1,408.384 | 4.726 | 87 | 0 | 5 |
+
+Overall throughput is calculated as total processed frames divided by total elapsed seconds. These are offline processing measurements, not real-time throughput claims.
+
+The latest repeated runs started with 53 existing database entries and ended with 53. These entries are not a verified count of unique people. The reported match counts are application events, not ground-truth accuracy measurements. The same footage had already been processed, so the runs are not independent recognition evaluations.
+
+Earlier runs recorded new enrolments and one subsequent run recorded an explicit ENROLLING event followed by creation of a new UID. That demonstrates execution of those code paths, not correctness of the underlying identity assignments.
+
+### Hardware and inference environment
+
+| Component | Observed specification |
+|---|---|
+| Operating system | Linux, x86_64, kernel 6.8.0-149-generic |
+| CPU model | Not yet recorded |
+| Logical CPU count | 16 |
+| System RAM | Not yet recorded |
+| GPU | NVIDIA GeForce RTX 3050 |
+| GPU memory | 6 GB |
+| NVIDIA driver | 580.196.07 |
+| Driver-reported CUDA compatibility | 13.0 |
+| ONNX Runtime GPU package | 1.23.2 |
+| OpenCV | 4.10.0 |
+| Actual inference device | CPU (fallback) |
+
+The exact CPU model and RAM must be added from the actual benchmark machine. Hardware information can be inspected using `lscpu` and `free -h`.
+
+### Benchmark reporting caveat
+
+The generated JSON reports the requested CUDA device and configured providers, although initialization logs explicitly show CPU fallback. The table above corrects that interpretation. The original program also uses a shared benchmark report filename, so later runs overwrite earlier reports. The aggregate table is reconstructed from the supplied terminal logs.
+
+## 10. Development challenges
+
+### CUDA initialization failure
+
+ONNX Runtime could not load `libcublasLt.so.12`. Although the NVIDIA driver detected the RTX 3050, the runtime library was missing or inaccessible. The application continued using `CPUExecutionProvider`. No successful GPU benchmark is claimed.
+
+### Python dependency warning
+
+`pip check` reported that albucore 0.0.23 and albumentations 1.4.24 require `opencv-python-headless`, which was not installed. The installed GUI-enabled OpenCV package imported successfully. This packaging inconsistency remains unresolved in the observed environment.
+
+### State attribute mismatch
+
+An earlier run raised an `AttributeError` because the video presentation code referenced a missing track status attribute. Subsequent logs show successful completion without this exception. The final local source and pushed revision should be checked for consistency.
+
+### Crowded-video throughput
+
+The crowded sequence had substantially lower measured throughput than the other sequences. Per-stage profiling was not available, so the exact cause was not isolated.
+
+## 11. Limitations and validation status
+
+- No independently established ground-truth recognition accuracy.
+- No verified count of false matches, missed detections, duplicate identities or identity switches.
+- Repeated-track UID assignments do not establish whether the assignments were correct.
+- The visual duration and readability of all three presentation states have not been independently inspected.
+- GPU inference was not successful in the measured environment.
+- Exact CPU model, RAM, final unit-test results and the final uncommitted detector changes were not available when preparing this document.
+- The prototype is not validated for production use or consequential decisions about individuals.
+
+## 12. Privacy and responsible use
+
+Face embeddings and identity records can constitute sensitive biometric data even when names are replaced by random identifiers. A UID is not a guarantee of anonymity. Do not include the local identity gallery, identifiable footage, secrets or restricted model assets in a public repository. Use appropriately authorized data, limit retention and access, and avoid using unverified outputs to make decisions about people.
+
+## 13. References
+
+The following are relevant project references, not a claim that every publication was read or experimentally compared:
+
+- ChokePoint dataset: https://zenodo.org/records/815657
+- InsightFace project: https://github.com/deepinsight/insightface
+- ONNX Runtime documentation: https://onnxruntime.ai/docs/
+- OpenCV documentation: https://docs.opencv.org/
+- SciPy documentation: https://docs.scipy.org/doc/scipy/
+- NVIDIA CUDA documentation: https://docs.nvidia.com/cuda/
+
+## 14. Conclusion
+
+The prototype demonstrates end-to-end offline video processing, annotated output and benchmark generation. The recorded CPU throughput ranges from 1.762 to 6.523 FPS across the three latest sequences. The main outstanding issues are independent validation of identity correctness, accurate hardware reporting, environment reproducibility and documentation of observed failures. The results should be interpreted as prototype execution evidence rather than a guarantee of recognition reliability.
