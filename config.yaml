@@ -1,0 +1,104 @@
+
+# =========================================================
+# FACE ENROLMENT AND RE-IDENTIFICATION CONFIGURATION
+# =========================================================
+
+application:
+  name: face_reidentification
+  mode: video                 # video or live
+  input: "0"                  # Webcam index or video file path
+  output: "output/annotated.mp4"
+  show_window: true
+  show_fps: true
+
+# =========================================================
+# FACE DETECTION
+# =========================================================
+
+detection:
+  model: buffalo_l
+  det_size: 480               # 320, 480, 640
+  det_thresh: 0.30            # Detection confidence threshold
+  min_face_size: 30           # Ignore faces smaller than this (pixels)
+
+# =========================================================
+# FACE RECOGNITION
+# =========================================================
+
+recognition:
+  match_threshold: 0.42       # Minimum cosine similarity for a match
+  ambiguity_margin: 0.05      # Difference required between top matches
+  update_margin: 0.03         # Extra similarity required for gallery update
+  enroll_observations: 3      # Observations before identity decision
+  max_samples: 20              # Maximum embeddings stored per identity
+
+# =========================================================
+# FACE TRACKING
+# =========================================================
+
+tracking:
+  max_age: 30                 # Frames to keep a missing track
+  min_hits: 3                 # Consecutive detections to confirm a track
+
+  # Appearance and motion matching
+  embedding_gate: 0.35
+  weak_embedding_gate: 0.15
+  iou_gate: 0.05
+  strong_iou_gate: 0.30
+  max_motion_distance: 2.5
+  max_assignment_cost: 0.75
+
+  # Smoothing
+  embedding_alpha: 0.80
+  velocity_alpha: 0.70
+  bbox_alpha: 0.35
+  max_pending_embeddings: 12
+
+# =========================================================
+# HARDWARE / INFERENCE
+# =========================================================
+
+hardware:
+  device: cuda                # auto, cpu, cuda
+  cv_threads: 4
+  ram_gb: null              # Enter manually, e.g. 16
+
+# =========================================================
+# STORAGE
+# =========================================================
+
+storage:
+  database: database/identities.json
+  report: benchmarks/performance.json
+  create_directories: true
+
+# =========================================================
+# VIDEO PROCESSING
+# =========================================================
+
+video:
+  max_frames: 0               # 0 = process all frames
+  retry_interval: 5           # Retry ambiguous identity after N frames
+  codec: mp4v
+  output_fps: 0               # 0 = use source video FPS
+
+# =========================================================
+# DISPLAY
+# =========================================================
+
+display:
+  draw_bounding_boxes: true
+  draw_identity: true
+  draw_track_id: true
+  draw_fps: true
+  box_thickness: 2
+  font_scale: 0.55
+
+# =========================================================
+# LOGGING
+# =========================================================
+
+logging:
+  level: INFO                 # DEBUG, INFO, WARNING, ERROR
+  show_progress_every: 100    # Print progress every N frames
+  save_report: true

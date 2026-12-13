@@ -1,0 +1,43 @@
+{
+  "input": "dataset/videos/P2E_S5_C1.mp4",
+  "output": "output/P2E_S5_C1.mp4",
+  "frames_processed": 806,
+  "source_fps": 30.0,
+  "processing_fps": 1.762,
+  "elapsed_seconds": 457.395,
+  "identity_statistics": {
+    "unique_identities_in_database": 53,
+    "new_identity_enrollments": 0,
+    "known_identity_matches": 33,
+    "ambiguous_matches": 0,
+    "total_identity_attempts": 33,
+    "gallery_statistics": {
+      "total_identities": 53,
+      "total_samples": 80,
+      "max_samples_per_identity": 20,
+      "match_threshold": 0.42,
+      "update_threshold": 0.44999999999999996,
+      "ambiguity_margin": 0.05
+    }
+  },
+  "hardware": {
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "processor": "x86_64",
+    "logical_cpu_count": 16,
+    "ram_gb": "Please record manually"
+  },
+  "inference": {
+    "selected_device": "cuda",
+    "onnx_providers": [
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ]
+  },
+  "settings": {
+    "det_size": 480,
+    "det_thresh": 0.3,
+    "match_threshold": 0.42,
+    "enroll_observations": 3,
+    "max_age_frames": 30
+  }
+}
