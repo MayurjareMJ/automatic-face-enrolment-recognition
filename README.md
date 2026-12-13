@@ -1,3 +1,27 @@
+python main.py --input dataset/videos/P1E_S1_C1.mp4 --output output/P1E_S1_C1.mp4
+python main.py --input dataset/videos/P1L_S1_C1.mp4 --output output/P1L_S1_C1.mp4
+python main.py --input dataset/videos/P2E_S5_C1.mp4 --output output/P2E_S5_C1.mp4
+
+
+
+
+# After File 1 (detector.py) — verify import works:
+python -c "from src.detector import FaceDetectorEmbedder; print('OK')"
+
+# After File 2 (main.py) — verify config loads:
+python main.py --help
+
+# After File 3 (video_processor) — short smoke test:
+python main.py --input dataset/videos/P1E_S1_C1.mp4 --max-frames 30
+
+# After File 4 (identity_manager) — full short run:
+python main.py --input dataset/videos/P1E_S1_C3.mp4 --max-frames 200
+
+
+
+
+
+
 # Automatic Face Enrolment and Recognition
 
 Computer Vision Interview — Round 2 | Take-home / R&D assignment
