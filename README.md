@@ -20,6 +20,8 @@ This project explores video-based face detection, tracking and identity manageme
 | Annotated video output | Generated for three sequences |
 | FPS measurement | Completed on CPU |
 | GPU execution | CUDA initialization failed; CPU fallback used |
+| Empty-database requirement | Earlier enrolment events reported; latest benchmarks reused an existing database |
+| Crossing without identity swaps | Not independently verified |
 
 ## 3. Technology stack
 
@@ -35,7 +37,7 @@ This project explores video-based face detection, tracking and identity manageme
 | JSON | Local persistence and benchmark reports |
 | Git / GitHub | Version control |
 
-The observed environment uses Python 3.10, OpenCV 4.10.0 and ONNX Runtime GPU 1.23.2. The GPU package can fall back to CPU execution, as happened in these experiments.
+The observed environment uses Python 3.10.12, OpenCV 4.10.0 and ONNX Runtime GPU 1.23.2. The GPU package can fall back to CPU execution, as happened in these experiments.
 
 ## 4. Repository structure
 
@@ -45,6 +47,10 @@ automatic-face-enrolment-recognition/
 ├── .gitignore
 ├── requirements.txt
 ├── config.yaml
+├── setup_project.py
+├── docs/
+│   ├── research.md
+│   └── test_results.md
 ├── main.py
 ├── benchmarks/
 │   └── performance.json
@@ -105,9 +111,19 @@ The assignment allows candidates to select their own implementation. The followi
 
 Potential alternatives considered at a conceptual level include monolithic versus modular applications, hard-coded versus external configuration, and local JSON versus transactional storage. No quantitative comparison of alternative recognition models, trackers or databases is claimed. A controlled comparison would require a separately defined protocol and appropriate authorization.
 
-## 7. Environment and basic repository checks
+## 7. Environment preparation and verification
 
-The dependency manifest is provided in `requirements.txt`. Use an isolated Python environment for dependency inspection. The following checks can be performed without processing biometric footage:
+The dependency manifest is provided in `requirements.txt`. The Python environment preparation script was tested on Linux x86_64 using Python 3.10.12. It checks the interpreter, creates or reuses a virtual environment, creates directories, checks requirements formatting, installs pytest and checks project files and installed dependencies. It preserves existing data.
+
+```bash
+python3.10 setup_project.py
+source .venv/bin/activate
+python -m pytest tests/ -v
+```
+
+Seven of eight setup checks passed; the dependency check reported warnings. The script exits with a nonzero status when dependency checks fail. It does not install all application dependencies or acquire model and dataset assets. A clean end-to-end installation is not verified. The previously supplied requirements version range for ONNX Runtime GPU (>=1.27,<1.31) did not match the measured installed version (1.23.2); the final manifest should be reviewed against the actual environment.
+
+The following checks can be performed without processing biometric footage:
 
 ```bash
 python --version
@@ -117,7 +133,7 @@ python -c "import onnxruntime as ort; print(ort.__version__)"
 python -m py_compile main.py src/*.py
 ```
 
-The original assignment uses video input, and the implementation exposes command-line input/output arguments alongside YAML settings. The existing utility tests are located under `tests/`; their final pass/fail status has not been supplied. Review and execute them separately from any biometric data processing.
+The original assignment uses video input, and the implementation exposes command-line input/output arguments alongside YAML settings. The existing utility tests are located under `tests/`. All three passed in 0.08 seconds using pytest 9.2.0 on Python 3.10.12. These tests are not end-to-end recognition validation.
 
 This README intentionally does not distribute biometric records, model weights or instructions for deploying persistent identification on surveillance footage. Any further evaluation involving people should be conducted in an appropriately authorized, controlled setting.
 
@@ -161,9 +177,9 @@ Earlier runs recorded new enrolments and one subsequent run recorded an explicit
 | Component | Observed specification |
 |---|---|
 | Operating system | Linux, x86_64, kernel 6.8.0-149-generic |
-| CPU model | Not yet recorded |
+| CPU model | 13th Gen Intel Core i5-13450HX |
 | Logical CPU count | 16 |
-| System RAM | Not yet recorded |
+| System RAM | 15 GiB reported by free -h (approximately 16 GB nominal, inferred) |
 | GPU | NVIDIA GeForce RTX 3050 |
 | GPU memory | 6 GB |
 | NVIDIA driver | 580.196.07 |
@@ -172,11 +188,25 @@ Earlier runs recorded new enrolments and one subsequent run recorded an explicit
 | OpenCV | 4.10.0 |
 | Actual inference device | CPU (fallback) |
 
-The exact CPU model and RAM must be added from the actual benchmark machine. Hardware information can be inspected using `lscpu` and `free -h`.
+CPU and RAM were confirmed using `lscpu` and `free -h`. Swap was reported as 2.0 GiB.
 
 ### Benchmark reporting caveat
 
 The generated JSON reports the requested CUDA device and configured providers, although initialization logs explicitly show CPU fallback. The table above corrects that interpretation. The original program also uses a shared benchmark report filename, so later runs overwrite earlier reports. The aggregate table is reconstructed from the supplied terminal logs.
+
+### Unit-test evidence
+
+| Test | Result |
+|---|---|
+| `test_cosine_similarity_identical` | Passed |
+| `test_iou_identical_boxes` | Passed |
+| `test_normalize_unit_length` | Passed |
+
+**3 passed, 0 failed, 0.08 seconds.** These results establish utility-level behavior only.
+
+### Output artifacts
+
+The supplied local directory listing contains `output/P1E_S1_C1.mp4`, `output/P1L_S1_C1.mp4` and `output/P2E_S5_C1.mp4`. These files are not included in the public repository. Authorized reviewer access has not been confirmed; visual correctness has not been independently verified.
 
 ## 10. Development challenges
 
@@ -203,7 +233,8 @@ The crowded sequence had substantially lower measured throughput than the other 
 - Repeated-track UID assignments do not establish whether the assignments were correct.
 - The visual duration and readability of all three presentation states have not been independently inspected.
 - GPU inference was not successful in the measured environment.
-- Exact CPU model, RAM, final unit-test results and the final uncommitted detector changes were not available when preparing this document.
+- The final source revision and benchmark revision have not been independently compared. The last supplied detector diff removed only a blank line.
+- A clean installation and complete end-to-end reproduction have not been verified.
 - The prototype is not validated for production use or consequential decisions about individuals.
 
 ## 12. Privacy and responsible use
@@ -216,11 +247,18 @@ The following are relevant project references, not a claim that every publicatio
 
 - ChokePoint dataset: https://zenodo.org/records/815657
 - InsightFace project: https://github.com/deepinsight/insightface
-- ONNX Runtime documentation: https://onnxruntime.ai/docs/
-- OpenCV documentation: https://docs.opencv.org/
-- SciPy documentation: https://docs.scipy.org/doc/scipy/
-- NVIDIA CUDA documentation: https://docs.nvidia.com/cuda/
+- InsightFace Model Zoo: https://github.com/deepinsight/insightface/tree/master/model_zoo
+- ArcFace: https://arxiv.org/abs/1801.07698
+- SCRFD: https://arxiv.org/abs/2105.04714
 
-## 14. Conclusion
+## 14. Supporting documentation
 
-The prototype demonstrates end-to-end offline video processing, annotated output and benchmark generation. The recorded CPU throughput ranges from 1.762 to 6.523 FPS across the three latest sequences. The main outstanding issues are independent validation of identity correctness, accurate hardware reporting, environment reproducibility and documentation of observed failures. The results should be interpreted as prototype execution evidence rather than a guarantee of recognition reliability.
+- [Research and development](docs/research.md): technical background, engineering decisions and references.
+- [Testing and performance](docs/test_results.md): utility tests, environment checks, measured throughput and limitations.
+- [Benchmark JSON](benchmarks/performance.json): raw application report; see the device metadata caveat above.
+
+The documentation links reflect the supplied local structure; their presence in the final remote revision has not been verified.
+
+## 15. Conclusion
+
+The prototype demonstrates end-to-end offline video processing, annotated output and benchmark generation. The recorded CPU throughput ranges from 1.762 to 6.523 FPS across the three latest sequences. The main outstanding issues are independent validation of identity correctness, benchmark device metadata correction, environment reproducibility and documentation of observed failures. The results should be interpreted as prototype execution evidence rather than a guarantee of recognition reliability.
