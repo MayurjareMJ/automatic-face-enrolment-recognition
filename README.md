@@ -1,6 +1,5 @@
 # Automatic Face Enrolment and Recognition
 
-Computer Vision Interview — Round 2 | Take-home / R&D assignment
 
 ## 1. Project overview
 
