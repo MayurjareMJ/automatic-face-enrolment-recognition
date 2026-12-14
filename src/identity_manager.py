@@ -1,4 +1,4 @@
-#identity_manager.py
+# identity_manager.py
 from __future__ import annotations
 
 import json
@@ -42,20 +42,15 @@ class IdentityManager:
 
         if max_samples < 1:
             raise ValueError("max_samples must be at least 1")
-
         self.path = Path(database_path)
         self.threshold = threshold
         self.max_samples = max_samples
         self.ambiguity_margin = ambiguity_margin
         self.update_threshold = min(1.0, threshold + update_margin)
-
         self.identities: dict[str, dict] = {}
-
         self.load()
 
-    # ---------------------------------------------------------
     # Utility methods
-    # ---------------------------------------------------------
 
     @staticmethod
     def _timestamp() -> str:
@@ -66,7 +61,6 @@ class IdentityManager:
         """
         Validate and normalize an input face embedding.
         """
-
         emb = np.asarray(embedding, dtype=np.float32).reshape(-1)
 
         if emb.size == 0:
@@ -74,7 +68,6 @@ class IdentityManager:
 
         if not np.all(np.isfinite(emb)):
             raise ValueError("Embedding contains NaN or infinity")
-
         norm = np.linalg.norm(emb)
 
         if norm < 1e-10:
@@ -91,9 +84,7 @@ class IdentityManager:
             if uid not in self.identities:
                 return uid
 
-    # ---------------------------------------------------------
     # Database loading and saving
-    # ---------------------------------------------------------
 
     def load(self):
         """
@@ -108,31 +99,20 @@ class IdentityManager:
             return
 
         try:
-            data = json.loads(
-                self.path.read_text(encoding="utf-8")
-            )
+            data = json.loads(self.path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError) as exc:
-            raise RuntimeError(
-                f"Could not load identity database: {exc}"
-            ) from exc
+            raise RuntimeError(f"Could not load identity database: {exc}") from exc
 
         records = data.get("identities", {})
 
         if not isinstance(records, dict):
-            raise ValueError(
-                "Invalid database format: identities must be a dictionary"
-            )
-
+            raise ValueError("Invalid database format: identities must be a dictionary")
         loaded = {}
 
         for uid, record in records.items():
             try:
-                prototype = self._prepare_embedding(
-                    record["prototype"]
-                )
-
+                prototype = self._prepare_embedding(record["prototype"])
                 raw_samples = record.get("samples", [])
-
                 samples = []
 
                 for sample in raw_samples:
@@ -148,26 +128,19 @@ class IdentityManager:
                     samples = [prototype.tolist()]
 
                 if len(samples) > self.max_samples:
-                    samples = samples[-self.max_samples:]
-
+                    samples = samples[-self.max_samples :]
                 loaded[uid] = {
                     "prototype": prototype.tolist(),
                     "samples": samples,
-                    "first_seen_utc": record.get(
-                        "first_seen_utc", self._timestamp()
-                    ),
+                    "first_seen_utc": record.get("first_seen_utc", self._timestamp()),
                     "last_seen_utc": record.get(
-                        "last_seen_utc",
-                        record.get("first_seen_utc", self._timestamp())
+                        "last_seen_utc", record.get("first_seen_utc", self._timestamp())
                     ),
-                    "observations": max(
-                        1, int(record.get("observations", len(samples)))
-                    ),
+                    "observations": max(1, int(record.get("observations", len(samples)))),
                 }
 
             except (KeyError, TypeError, ValueError):
                 print(f"[WARNING] Skipping invalid identity: {uid}")
-
         self.identities = loaded
 
     def save(self):
@@ -177,45 +150,23 @@ class IdentityManager:
         This reduces the chance of corrupting the JSON database
         if the application stops during a write.
         """
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {"identities": self.identities}
 
-        self.path.parent.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-
-        payload = {
-            "identities": self.identities
-        }
-
-        temp_path = self.path.with_suffix(
-            self.path.suffix + ".tmp"
-        )
-
-        temp_path.write_text(
-            json.dumps(payload, indent=2),
-            encoding="utf-8"
-        )
+        temp_path = self.path.with_suffix(self.path.suffix + ".tmp")
+        temp_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
         temp_path.replace(self.path)
 
-    # ---------------------------------------------------------
     # Identity matching
-    # ---------------------------------------------------------
     def _score_candidates(self, embedding: np.ndarray):
 
         candidates = []
 
         for uid, record in self.identities.items():
 
-            samples = np.asarray(
-                record.get("samples", []),
-                dtype=np.float32
-            )
-
-            prototype = np.asarray(
-                record["prototype"],
-                dtype=np.float32
-            )
+            samples = np.asarray(record.get("samples", []), dtype=np.float32)
+            prototype = np.asarray(record["prototype"], dtype=np.float32)
 
             if prototype.shape != embedding.shape:
                 continue
@@ -226,37 +177,22 @@ class IdentityManager:
             for sample in samples:
                 if sample.shape == embedding.shape:
                     gallery.append(sample)
+            similarities = [float(cosine_similarity(embedding, sample)) for sample in gallery]
 
-            similarities = [
-                float(cosine_similarity(embedding, sample))
-                for sample in gallery
-            ]
-
-            similarities = [
-                score for score in similarities
-                if np.isfinite(score)
-            ]
+            similarities = [score for score in similarities if np.isfinite(score)]
 
             if not similarities:
                 continue
 
             # Average the three highest similarity scores.
-            top_scores = sorted(
-                similarities,
-                reverse=True
-            )[:3]
+            top_scores = sorted(similarities, reverse=True)[:3]
 
             score = float(np.mean(top_scores))
 
             candidates.append((uid, score))
-
-        candidates.sort(
-            key=lambda item: item[1],
-            reverse=True
-        )
+        candidates.sort(key=lambda item: item[1], reverse=True)
 
         return candidates
-
 
     def match(self, embedding: np.ndarray):
         """
@@ -269,9 +205,7 @@ class IdentityManager:
             - No identity reaches the threshold.
             - The best and second-best identities are too close.
         """
-
         emb = self._prepare_embedding(embedding)
-
         candidates = self._score_candidates(emb)
 
         if not candidates:
@@ -287,23 +221,20 @@ class IdentityManager:
         if len(candidates) >= 2:
 
             second_score = candidates[1][1]
-
             score_difference = best_score - second_score
 
             if score_difference < self.ambiguity_margin:
                 print(
                     "[WARNING] Ambiguous identity match:",
                     f"best={best_score:.3f},",
-                    f"second={second_score:.3f}"
+                    f"second={second_score:.3f}",
                 )
 
                 return None, best_score
 
         return best_uid, best_score
 
-    # ---------------------------------------------------------
     # Identity enrollment
-    # ---------------------------------------------------------
 
     def enroll(self, embedding: np.ndarray):
         """
@@ -313,13 +244,9 @@ class IdentityManager:
         Your video processor should collect multiple face
         observations before calling this method.
         """
-
         emb = self._prepare_embedding(embedding)
-
         uid = self._create_uid()
-
         now = self._timestamp()
-
         self.identities[uid] = {
             "prototype": emb.tolist(),
             "samples": [emb.tolist()],
@@ -334,15 +261,9 @@ class IdentityManager:
 
         return uid
 
-    # ---------------------------------------------------------
     # Update existing identity
-    # ---------------------------------------------------------
 
-    def update_identity(
-        self,
-        uid: str,
-        embedding: np.ndarray
-    ):
+    def update_identity(self, uid: str, embedding: np.ndarray):
         """
         Update an existing identity with a new embedding.
 
@@ -352,31 +273,17 @@ class IdentityManager:
 
         if uid not in self.identities:
             raise KeyError(f"Unknown identity: {uid}")
-
         emb = self._prepare_embedding(embedding)
-
         record = self.identities[uid]
-
-        prototype = np.asarray(
-            record["prototype"],
-            dtype=np.float32
-        )
+        prototype = np.asarray(record["prototype"], dtype=np.float32)
 
         if emb.shape != prototype.shape:
-            raise ValueError(
-                "Embedding dimension does not match identity prototype"
-            )
-
-        similarity = float(
-            cosine_similarity(emb, prototype)
-        )
+            raise ValueError("Embedding dimension does not match identity prototype")
+        similarity = float(cosine_similarity(emb, prototype))
 
         # Reject low-confidence updates.
         if similarity < self.update_threshold:
-            print(
-                f"[WARNING] Rejected gallery update for {uid}: "
-                f"similarity={similarity:.3f}"
-            )
+            print(f"[WARNING] Rejected gallery update for {uid}: " f"similarity={similarity:.3f}")
             return False
 
         samples = record.get("samples", [])
@@ -386,31 +293,19 @@ class IdentityManager:
         # Maintain a fixed-size rolling sample gallery.
         if len(samples) > self.max_samples:
             samples.pop(0)
-
-        matrix = np.asarray(
-            samples,
-            dtype=np.float32
-        )
+        matrix = np.asarray(samples, dtype=np.float32)
 
         # Recalculate normalized prototype.
-        new_prototype = self._prepare_embedding(
-            matrix.mean(axis=0)
-        )
-
+        new_prototype = self._prepare_embedding(matrix.mean(axis=0))
         record["samples"] = samples
         record["prototype"] = new_prototype.tolist()
-        record["observations"] = (
-            int(record.get("observations", 0)) + 1
-        )
+        record["observations"] = int(record.get("observations", 0)) + 1
         record["last_seen_utc"] = self._timestamp()
-
         self.save()
 
         return True
 
-    # ---------------------------------------------------------
     # Main public method
-    # ---------------------------------------------------------
 
     def identify_or_enroll(self, embedding: np.ndarray):
         """
@@ -426,9 +321,7 @@ class IdentityManager:
         If the match is ambiguous, uid is None. The caller
         should retry with another reliable observation.
         """
-
         emb = self._prepare_embedding(embedding)
-
         uid, score = self.match(emb)
 
         # Ambiguous match: do not update or create an identity.
@@ -446,17 +339,11 @@ class IdentityManager:
 
         return uid, True, score
 
-    # ---------------------------------------------------------
     # Statistics
-    # ---------------------------------------------------------
 
     def get_statistics(self):
         """Return useful identity gallery statistics."""
-
-        total_samples = sum(
-            len(record.get("samples", []))
-            for record in self.identities.values()
-        )
+        total_samples = sum(len(record.get("samples", [])) for record in self.identities.values())
 
         return {
             "total_identities": len(self.identities),

@@ -64,7 +64,6 @@ automatic-face-enrolment-recognition/
 │   ├── config_loader.py
 │   ├── detector.py
 │   ├── identity_manager.py
-│   ├── live_inference.py
 │   ├── tracker.py
 │   ├── utils.py
 │   └── video_processor.py
@@ -76,7 +75,7 @@ Dataset videos, model weights, generated videos, local biometric records, virtua
 
 ## 5. Architecture and problem decomposition
 
-The application separates video handling, detection, tracking, identity management, presentation and reporting. `main.py` is the application entry point; `config_loader.py` reads configuration; `video_processor.py` coordinates offline processing. A separate live-mode module exists, but its latest behavior has not been independently validated.
+The application separates video handling, detection, tracking, identity management, presentation and reporting. `main.py` is the application entry point; `config_loader.py` reads configuration; `video_processor.py` coordinates offline processing.
 
 | Module | Responsibility |
 |---|---|
@@ -86,7 +85,6 @@ The application separates video handling, detection, tracking, identity manageme
 | `tracker.py` | Maintain temporary track objects |
 | `identity_manager.py` | Identity-related storage and operations |
 | `video_processor.py` | Video processing, annotation and reporting |
-| `live_inference.py` | Live-mode entry path |
 | `utils.py` | Shared numerical and geometric utilities |
 | `tests/test_utils.py` | Utility tests |
 
@@ -189,7 +187,249 @@ The original assignment uses video input, and the implementation exposes command
 
 This README intentionally does not distribute biometric records, model weights or instructions for deploying persistent identification on surveillance footage. Any further evaluation involving people should be conducted in an appropriately authorized, controlled setting.
 
-## 8. Evaluation dataset
+## 8. How to Run the Project
+
+This section provides instructions for new developers to set up the environment, execute the application and validate the project using terminal commands.
+
+### 8.1 Navigate to the Project Directory
+
+Open a terminal and navigate to the project root directory.
+
+```bash
+cd ~/Desktop/face-recognition-enrolment
+```
+
+The directory path may vary depending on where the repository has been downloaded or cloned.
+
+Verify the project files:
+
+```bash
+pwd
+ls
+```
+
+### 8.2 Environment Setup
+
+Check the installed Python version:
+
+```bash
+python3.10 --version
+```
+
+Run the project setup script:
+
+```bash
+python3.10 setup_project.py
+```
+
+Activate the virtual environment:
+
+```bash
+source .venv/bin/activate
+```
+
+Install the project dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Verify installed dependencies:
+
+```bash
+python -m pip check
+```
+
+Note: A fresh environment installation has not yet been fully validated. Review any dependency warnings.
+
+### 8.3 Verify Python Source Files
+
+Check the syntax of a single Python file:
+
+```bash
+python -m py_compile main.py
+```
+
+Check the syntax of an individual supporting module:
+
+```bash
+python -m py_compile src/detector.py
+```
+
+Check all Python source files:
+
+```bash
+python -m py_compile main.py src/*.py
+```
+
+### 8.4 Application Entry Point
+
+The main.py file is the primary entry point of the application.
+
+Display the available command-line arguments:
+
+```bash
+python main.py --help
+```
+
+The supporting Python modules inside src/ are automatically imported by the application and do not need to be executed individually.
+
+### 8.5 Input and Output Directories
+
+The local execution environment uses the following directories:
+
+- dataset/videos/ : Local evaluation video files
+- models/ : Model files
+- output/ : Generated output videos
+- database/ : Private local identity records
+- benchmarks/ : Performance reports
+- src/ : Application source code
+- tests/ : Automated unit tests
+
+Check available input files:
+
+```bash
+ls dataset/videos/
+```
+
+Create the output directory if it does not exist:
+
+```bash
+mkdir -p output
+```
+
+Dataset videos, model assets and private biometric records are not distributed with the public repository.
+
+### 8.6 Offline Application Execution
+
+Execute the application from the project root directory.
+
+General command syntax:
+
+```bash
+python main.py --input "VIDEO_PATH" --output "OUTPUT_PATH"
+```
+
+Replace VIDEO_PATH and OUTPUT_PATH with the appropriate local file paths.
+
+Use only authorized evaluation footage in a controlled environment.
+
+Live inference, webcam and RTSP execution are not part of the current application entry point.
+
+Example commands (existing local evaluation files):
+
+```bash
+python main.py --input dataset/videos/P1E_S1_C1.mp4 --output output/P1E_S1_C1.mp4
+python main.py --input dataset/videos/P1L_S1_C1.mp4 --output output/P1L_S1_C1.mp4
+python main.py --input dataset/videos/P2E_S5_C1.mp4 --output output/P2E_S5_C1.mp4
+python main.py --input dataset/videos/P1L_S1_C3.mp4 --output output/P1L_S1_C3.mp4
+
+python main.py --input dataset/videos/P1L_S1_C2.mp4 --output output/P1L_S1_C2.mp4
+```
+
+### 8.7 Execute Multiple Python Scripts
+
+Multiple standalone Python scripts can be executed sequentially using the following syntax:
+
+```bash
+python script1.py && python script2.py
+```
+
+The second script executes only when the first script completes successfully.
+
+To perform multiple project validation steps:
+
+```bash
+python -m py_compile main.py src/*.py && \
+python main.py --help && \
+python -m pytest tests/ -v
+```
+
+### 8.8 Module Import Verification
+
+Verify the detector module:
+
+```bash
+python -c "from src.detector import FaceDetectorEmbedder; print('OK')"
+```
+
+Verify the configuration module:
+
+```bash
+python -c "import src.config_loader; print('OK')"
+```
+
+Verify the video processor module:
+
+```bash
+python -c "import src.video_processor; print('OK')"
+```
+
+Verify the main application import:
+
+```bash
+python -c "import main; print('Main import successful')"
+```
+
+### 8.9 Run Unit Tests
+
+Execute all available unit tests:
+
+```bash
+python -m pytest tests/ -v
+```
+
+Execute a specific test file:
+
+```bash
+python -m pytest tests/test_utils.py -v
+```
+
+### 8.10 Generate Code Coverage
+
+Generate a terminal coverage report:
+
+```bash
+python -m pytest tests/ --cov=src --cov-report=term-missing
+```
+
+Generate an HTML coverage report:
+
+```bash
+python -m pytest tests/ --cov=src --cov-report=html
+```
+
+### 8.11 Verify Generated Artifacts
+
+List generated output files:
+
+```bash
+ls -lh output/
+```
+
+List benchmark reports:
+
+```bash
+ls -lh benchmarks/
+```
+
+Display the performance report:
+
+```bash
+python -m json.tool benchmarks/performance.json
+```
+
+Existing benchmark reports may be overwritten during subsequent runs. Local identity records may persist between executions.
+
+### 8.12 Deactivate the Virtual Environment
+
+After completing development or testing:
+
+```bash
+deactivate
+```
+
+## 9. Evaluation dataset
 
 The assignment specifies the ChokePoint dataset:
 
@@ -208,7 +448,7 @@ The recorded experiments used four video sequences:
 
 The inputs were reported as 800 × 600 pixels. The repository does not include the original footage or derived videos. Output demonstrations should only be shared through an authorized channel consistent with participant privacy and the applicable licence.
 
-## 9. Results and performance
+## 10. Results and performance
 
 ### Original three-sequence CPU benchmarks
 
@@ -276,9 +516,7 @@ The supplied local directory listing and execution logs report `output/P1E_S1_C1
 | Ambiguous attempts | 2 |
 | Actual inference device | CPU |
 
-The experiment revealed potential duplicate enrolment
-under viewpoint variation. The exact number of duplicate
-identities has not been independently verified.
+The experiment revealed potential duplicate enrolment under viewpoint variation. The exact number of duplicate identities has not been independently verified.
 
 Reported match events do not establish recognition accuracy.
 
@@ -290,10 +528,9 @@ Reported match events do not establish recognition accuracy.
 - Covered statements: 21 out of 684
 - Environment preparation: 7/8 checks passed
 
-These tests validate mathematical utilities rather than
-complete application correctness.
+These tests validate mathematical utilities rather than complete application correctness.
 
-## 10. Development challenges
+## 11. Development challenges
 
 ### CUDA initialization failure
 
@@ -313,16 +550,13 @@ The crowded sequence had substantially lower measured throughput than the other 
 
 ### Reflection-related detections
 
-Unwanted face annotations were observed within a reflective
-glass-door region. Reflection handling remains unresolved.
+Unwanted face annotations were observed within a reflective glass-door region. Reflection handling remains unresolved.
 
 ### Cross-view identity fragmentation
 
-Additional UIDs were created during the C3 experiment.
-Correct identity assignment across viewpoints remains
-unverified.
+Additional UIDs were created during the C3 experiment. Correct identity assignment across viewpoints remains unverified.
 
-## 11. Limitations and validation status
+## 12. Limitations and validation status
 
 - No independently established ground-truth recognition accuracy.
 - No verified count of false matches, missed detections, duplicate identities or identity switches.
@@ -333,11 +567,11 @@ unverified.
 - A clean installation and complete end-to-end reproduction have not been verified.
 - The prototype is not validated for production use or consequential decisions about individuals.
 
-## 12. Privacy and responsible use
+## 13. Privacy and responsible use
 
 Face embeddings and identity records can constitute sensitive biometric data even when names are replaced by random identifiers. A UID is not a guarantee of anonymity. Do not include the local identity gallery, identifiable footage, secrets or restricted model assets in a public repository. Use appropriately authorized data, limit retention and access, and avoid using unverified outputs to make decisions about people.
 
-## 13. References
+## 14. References
 
 The following are relevant project references, not a claim that every publication was read or experimentally compared:
 
@@ -347,7 +581,7 @@ The following are relevant project references, not a claim that every publicatio
 - ArcFace: https://arxiv.org/abs/1801.07698
 - SCRFD: https://arxiv.org/abs/2105.04714
 
-## 14. Supporting documentation
+## 15. Supporting documentation
 
 - [Research and development](docs/research.md): technical background, engineering decisions and references.
 - [Testing and performance](docs/test_results.md): utility tests, environment checks, measured throughput and limitations.
@@ -356,27 +590,16 @@ The following are relevant project references, not a claim that every publicatio
 
 The documentation links reflect the supplied local structure; their presence in the final remote revision has not been verified.
 
+## 16. Conclusion
 
+The project demonstrates a modular Python computer vision prototype with offline video processing, persistent storage, UID assignment, annotated outputs and performance reporting.
 
-## 15. Conclusion
+Four video experiments were recorded, with CPU processing throughput ranging from 1.762 to 13.096 FPS.
 
-The project demonstrates a modular Python computer vision
-prototype with offline video processing, persistent storage,
-UID assignment, annotated outputs and performance reporting.
+All three mathematical utility tests passed. Overall statement coverage was 3%, while utility module coverage was 95%.
 
-Four video experiments were recorded, with CPU processing
-throughput ranging from 1.762 to 13.096 FPS.
+Extended testing revealed potential duplicate enrolment, viewpoint sensitivity and reflection-related annotations.
 
-All three mathematical utility tests passed. Overall
-statement coverage was 3%, while utility module coverage
-was 95%.
+Cross-view recognition reliability, crossing correctness, dependency consistency and fresh-environment reproducibility remain outstanding limitations.
 
-Extended testing revealed potential duplicate enrolment,
-viewpoint sensitivity and reflection-related annotations.
-
-Cross-view recognition reliability, crossing correctness,
-dependency consistency and fresh-environment reproducibility
-remain outstanding limitations.
-
-The results demonstrate prototype functionality rather
-than independently established recognition accuracy.
+The results demonstrate prototype functionality rather than independently established recognition accuracy.

@@ -1,0 +1,17 @@
+{
+    "validation_time": "2026-12-13T09:36:19.739700+00:00",
+    "database": "database/identities.json",
+    "status": "PASSED",
+    "total_records": 63,
+    "valid_records": 63,
+    "invalid_records": 0,
+    "structural_validity_percent": 100.0,
+    "total_samples": 90,
+    "minimum_samples": 1,
+    "maximum_samples": 4,
+    "array_dimensions": {
+        "512": 63
+    },
+    "issues": {},
+    "recognition_accuracy": "Not evaluated"
+}

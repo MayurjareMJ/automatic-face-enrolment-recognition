@@ -111,7 +111,6 @@ class FaceDetectorEmbedder:
 
         if self._debug_count < 20:
             print(f"[DETECTOR DEBUG] Accepted faces: {len(detections)}")
-
         self._debug_count += 1
 
         return detections
